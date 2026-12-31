@@ -3,7 +3,7 @@
 function loadDashboard() {
   document.getElementById('dashboard-content').innerHTML =
     '<div class="loader"><div class="spinner"></div>Loading dashboard…</div>';
-  google.script.run.withSuccessHandler(renderDashboard).getDashboardData();
+  fetchCached('dashboard', 'getDashboardData', [], renderDashboard);
 }
 
 function renderDashboard(d) {

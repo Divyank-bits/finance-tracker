@@ -13,7 +13,7 @@ function saveBudget() {
   const val = parseFloat(document.getElementById('s-budget').value);
   if (!val || val <= 0) { showToast('Enter a valid budget amount', true); return; }
   google.script.run
-    .withSuccessHandler(() => { showToast('Budget updated to ₹'+val.toLocaleString('en-IN')); showPage('dashboard'); })
+    .withSuccessHandler(() => { clearDataCache(); showToast('Budget updated to ₹'+val.toLocaleString('en-IN')); showPage('dashboard'); })
     .withFailureHandler(err => showToast('Failed: '+(err?.message||''), true))
     .updateBudget(val);
 }

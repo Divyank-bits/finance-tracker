@@ -1,7 +1,4 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 // ── PREVIEW STUB ───────────────────────────────────────────────────────────
 if (typeof google === 'undefined') {
@@ -78,6 +75,7 @@ if (typeof google === 'undefined') {
     confirmImport:   () => ({imported: window._previewData ? window._previewData.length : 0}),
     getCategoryDataForMonth: (month) => ({ categoryMap: STUB_DASH.categoryMap, accountMap: STUB_DASH.accountMap }),
     getCategoryDataForYear: (year) => ({ categoryMap: STUB_DASH.categoryMap, accountMap: STUB_DASH.accountMap }),
+    getChartsData: () => ({ dash: STUB_DASH, inv: RESPONSES.getInvestmentTrend() }),
     getInvestmentTrend: () => ({
       categories: ['Mutual Fund','Stocks & Zerodha','Fixed Deposit','PPF & NPS','Other Investment'],
       monthMap: {'2025-11':{'Mutual Fund':5000,'Stocks & Zerodha':3000},'2025-12':{'Mutual Fund':5000,'Fixed Deposit':10000},'2026-01':{'Mutual Fund':5000,'Stocks & Zerodha':5000,'PPF & NPS':2000},'2026-02':{'Mutual Fund':5000,'Stocks & Zerodha':2000},'2026-03':{'Mutual Fund':5000,'Fixed Deposit':5000,'Stocks & Zerodha':3000},'2026-04':{'Mutual Fund':5000,'Stocks & Zerodha':10000}}
@@ -176,6 +174,67 @@ function showPage(page) {
   if (page === 'charts')       loadCharts();
   if (page === 'settings')     loadSettings();
   if (page === 'summary')      loadSummary();
+  if (page === 'import')       Promise.all([loadPdfReader(), loadExcelReader()]).catch(() => {});  // retried when a file is chosen
+}
+
+// ── FILE READERS (loaded only when Import needs them) ─────────────────────
+const _scriptLoads = {};
+function _loadScript(src) {
+  if (!_scriptLoads[src]) {
+    _scriptLoads[src] = new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.onload = resolve;
+      el.onerror = () => {
+        delete _scriptLoads[src];   // allow a retry
+        el.remove();
+        reject(new Error('Could not load the file reader. Check your connection.'));
+      };
+      document.head.appendChild(el);
+    });
+  }
+  return _scriptLoads[src];
+}
+function loadPdfReader() {
+  const base = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  return _loadScript(base + 'pdf.min.js')
+    .then(() => { pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js'; });
+}
+function loadExcelReader() {
+  return _loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+}
+
+// ── DATA CACHE ────────────────────────────────────────────────────────────
+// A page shows its saved copy at once, then re-reads the sheet and redraws only
+// if something changed (so edits made directly in the sheet still show up).
+const _dataCache = new Map();
+const _latestRequest = {};
+let _dataVersion = 0;
+
+function clearDataCache() { _dataCache.clear(); _dataVersion++; }
+
+// view: screen area being filled; newer requests for it replace older ones.
+function fetchCached(view, method, args, render) {
+  const key = method + ':' + JSON.stringify(args);
+  const request = _latestRequest[view] = (_latestRequest[view] || 0) + 1;
+  const saved = _dataCache.get(key);
+  if (saved) render(saved.data);
+
+  const version = _dataVersion;
+  google.script.run
+    .withSuccessHandler(data => {
+      if (request !== _latestRequest[view]) return;
+      // Something was saved while this was loading, so read again.
+      if (version !== _dataVersion) return fetchCached(view, method, args, render);
+      const json = JSON.stringify(data);
+      _dataCache.set(key, { data, json });
+      if (!saved || saved.json !== json) render(data);
+    })
+    .withFailureHandler(err => {
+      if (request !== _latestRequest[view]) return;
+      showToast((saved ? 'Could not refresh: ' : 'Could not load: ') + (err?.message || ''), true);
+    })
+    [method](...args);
 }
 
 // ── TOAST ──────────────────────────────────────────────────────────────────

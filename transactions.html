@@ -44,20 +44,20 @@ function loadTransactions() {
   _initTxSelects();
   const now = new Date();
   const month = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-  google.script.run.withSuccessHandler(txs => {
-    allTxs = txs || [];
+  fetchCached('history', 'getTransactionsByMonth', [month], txs => {
+    allTxs = (txs || []).slice();   // copy: edits below must not change the saved data
     applyTxFilters();
-  }).getTransactionsByMonth(month);
+  });
 }
 
 function loadTxForMonth(month) {
   document.getElementById('tx-list-content').innerHTML =
     '<div class="loader"><div class="spinner"></div>Loading…</div>';
   document.getElementById('tx-summary-bar').innerHTML = '';
-  google.script.run.withSuccessHandler(txs => {
-    allTxs = txs || [];
+  fetchCached('history', 'getTransactionsByMonth', [month], txs => {
+    allTxs = (txs || []).slice();   // copy: edits below must not change the saved data
     applyTxFilters();
-  }).getTransactionsByMonth(month);
+  });
 }
 
 function filterTx(type, btn) {
@@ -202,6 +202,7 @@ function deleteTx(id) {
   if (!confirm('Delete this transaction? This cannot be undone.')) return;
   google.script.run
     .withSuccessHandler(() => {
+      clearDataCache();
       allTxs = allTxs.filter(t => String(t.id) !== String(id));
       applyTxFilters();
       showToast('Transaction deleted');
@@ -269,6 +270,7 @@ function saveEditTx() {
     .withSuccessHandler(res => {
       btn.disabled = false; btn.textContent = 'Save Changes';
       if (res.success) {
+        clearDataCache();
         const idx = allTxs.findIndex(t => String(t.id) === String(_editingTxId));
         if (idx > -1) allTxs[idx] = Object.assign({}, allTxs[idx], data);
         applyTxFilters();

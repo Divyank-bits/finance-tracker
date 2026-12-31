@@ -75,6 +75,7 @@ function submitTransaction() {
     .withSuccessHandler(res => {
       btn.disabled = false; btn.textContent = 'Add Transaction';
       if (res.success) {
+        clearDataCache();
         showToast('Transaction added!');
         ['f-amount','f-desc','f-notes','f-lend-person','f-lend-due','f-open-lend'].forEach(id => {
           const el = document.getElementById(id); if(el) el.value = '';

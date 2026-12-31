@@ -25,6 +25,7 @@ function handleFile(input) {
     showToast('Unlocking PDF…');
     reader.onload = async e => {
       try {
+        await loadPdfReader();
         const typedArray = new Uint8Array(e.target.result);
         const loadingTask = pdfjsLib.getDocument({ data: typedArray, password: password || undefined });
         const pdf = await loadingTask.promise;
@@ -80,9 +81,10 @@ function handleFile(input) {
 
     if (password) {
       // Password-protected workbook — decrypt client-side with SheetJS, then send parsed rows (no re-upload of the encrypted file).
-      reader.onload = e => {
+      reader.onload = async e => {
         showToast('Unlocking file…');
         try {
+          await loadExcelReader();
           const data = new Uint8Array(e.target.result);
           const wb = XLSX.read(data, { type: 'array', password: password });
           const sheet = wb.Sheets[wb.SheetNames[0]];
@@ -159,7 +161,9 @@ function confirmImport() {
   const checked = [...document.querySelectorAll('.tx-check:checked')].map(cb => parseInt(cb.dataset.i));
   const toImport = checked.map(i => previewData[i]);
   if (!toImport.length) { showToast('No transactions selected', true); return; }
+  clearDataCache();
   google.script.run.withSuccessHandler(res => {
+    clearDataCache();
     showToast('Imported '+res.imported+' transactions!');
     document.getElementById('import-preview').style.display = 'none';
     previewData = [];

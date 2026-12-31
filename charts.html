@@ -3,13 +3,7 @@
 function loadCharts() {
   document.getElementById('charts-content').innerHTML =
     '<div class="loader"><div class="spinner"></div>Loading charts…</div>';
-  google.script.run.withSuccessHandler(dash => {
-    window._chartsData = dash;
-    google.script.run.withSuccessHandler(inv => {
-      window._invData = inv;
-      renderCharts(dash, inv);
-    }).getInvestmentTrend();
-  }).getDashboardData();
+  fetchCached('charts', 'getChartsData', [], res => renderCharts(res.dash, res.inv));
 }
 
 function _makeFilterRow(prefix, onNmCb, onMonthCb, onYearCb, monthOpts, yearOpts, defaultN) {
@@ -143,12 +137,17 @@ function _applyFilter(prefix, nmOverride) {
   else if (prefix === 'acc')   _loadAccChart(filter, nMonths);
 }
 
+// Latest filter choice per chart, so a slow earlier reply is ignored.
+const _chartRequest = { cat: 0, acc: 0 };
+
 // ── CATEGORY DONUT ────────────────────────────────────────────────────────
 
 function _loadCatChart(filter, nMonths) {
   const el = document.getElementById('chart-donut');
   if (el) el.style.opacity = '0.4';
-  const cb = res => { if (el) el.style.opacity='1'; _buildDonutChart(res.categoryMap); };
+  const request = ++_chartRequest.cat;
+  const cb = res => { if (request !== _chartRequest.cat) return; if (el) el.style.opacity='1'; _buildDonutChart(res.categoryMap); };
+  if (!filter && nMonths === 1) return cb(window._chartsData);
 
   if (filter && /^\d{4}-\d{2}$/.test(filter)) {
     google.script.run.withSuccessHandler(cb).getCategoryDataForMonth(filter);
@@ -291,10 +290,14 @@ function _loadAccChart(filter, nMonths) {
   // 'from:YYYY-MM' tells backend to use >= comparison; plain 'YYYY-MM' = exact month
   let serverFilter = filter;
   if (!filter && nMonths) serverFilter = 'from:' + _nMonthsCutoff(nMonths);
-  google.script.run.withSuccessHandler(res => {
+  const request = ++_chartRequest.acc;
+  const cb = res => {
+    if (request !== _chartRequest.acc) return;
     if (el) el.style.opacity = '1';
     _buildAccountChart(res.accountMap);
-  }).getAccountDataForPeriod(serverFilter);
+  };
+  if (!filter && nMonths === 1) return cb(window._chartsData);
+  google.script.run.withSuccessHandler(cb).getAccountDataForPeriod(serverFilter);
 }
 
 function _buildAccountChart(accountMap) {

@@ -555,6 +555,11 @@ function getDashboardData() {
   };
 }
 
+// Everything the Charts page needs to open, in one round trip.
+function getChartsData() {
+  return { dash: getDashboardData(), inv: getInvestmentTrend() };
+}
+
 function getCategoryDataForYear(year) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sh = ss.getSheetByName(SHEETS.TRANSACTIONS);
