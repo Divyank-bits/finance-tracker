@@ -312,4 +312,21 @@ body.is-desktop .toast { bottom:24px; }
 .chart-filter-btn { padding: 5px 14px; border-radius: 100px; font-size: 12px; font-weight: 600; border: 1.5px solid var(--border); color: var(--muted); background: var(--surface); transition: all 0.15s; }
 .chart-filter-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-lt); }
 .chart-month-select { width: 100%; padding: 9px 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--surface2); font-family: var(--font); font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 14px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+
+/* ── MONTHLY SUMMARY BY ACCOUNT ── */
+body.is-desktop #page-summary { max-width:1280px; padding-left:8px; padding-right:8px; }
+.summary-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.summary-wrap { overflow-x:auto; }
+.summary-table { border-collapse:collapse; width:100%; font-size:12px; white-space:nowrap; }
+.summary-table th, .summary-table td { padding:9px 10px; text-align:right; vertical-align:top; border-bottom:1px solid var(--border); }
+.summary-table thead th { color:var(--muted); font-size:11px; font-weight:700; }
+.summary-table th:first-child { position:sticky; left:0; z-index:1; text-align:left; background:var(--surface); border-right:1px solid var(--border); }
+.summary-table tfoot { background:var(--surface2); font-weight:700; }
+.summary-table tfoot th:first-child { background:var(--surface2); }
+.summary-table tr.summary-gap td, .summary-table tr.summary-gap th:first-child { background:var(--yellow-lt); }
+.summary-out { font-family:var(--mono); color:var(--red); }
+.summary-in { font-family:var(--mono); color:var(--green); }
+.summary-count { font-size:10px; font-weight:400; color:var(--muted); }
+.summary-none { color:var(--muted-lt); }
+.summary-empty, .summary-note { font-size:12px; color:var(--muted); padding:10px 4px; }
 </style>

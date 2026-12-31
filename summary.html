@@ -1,0 +1,100 @@
+<script>
+// ── MONTHLY SUMMARY BY ACCOUNT ────────────────────────────────────────────
+// Matrix of months (rows) × accounts (columns) for one year.
+const SUMMARY_IN_TYPES  = ['Income','Cashback','Recover'];
+const SUMMARY_OUT_TYPES = ['Expense','Investment','Lend'];
+// Transfers have no stored direction, so they are counted but not added to In or Out.
+
+let _summaryRequest = 0;
+
+function loadSummary() {
+  const sel = document.getElementById('summary-year');
+  if (!sel.options.length) {
+    const curYear = new Date().getFullYear();
+    for (let y = curYear; y >= 2022; y--) sel.add(new Option(y, y));
+  }
+  const year = sel.value;
+  const request = ++_summaryRequest;
+  const box = document.getElementById('summary-content');
+  box.innerHTML = '<div class="loader"><div class="spinner"></div>Loading…</div>';
+
+  google.script.run
+    .withSuccessHandler(txs => { if (request === _summaryRequest) renderSummary(txs || [], year); })
+    .withFailureHandler(err => {
+      if (request !== _summaryRequest) return;
+      box.innerHTML = '<div class="summary-empty">Could not load: ' + _escHtml(err?.message || 'unknown error') + '</div>';
+    })
+    .getTransactionsByMonth(year);
+}
+
+function _escHtml(value) {
+  return String(value).replace(/[&<>"']/g, c =>
+    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+function _newCell() { return { in: 0, out: 0, count: 0 }; }
+
+function _addToCell(cell, type, amount) {
+  cell.count++;
+  if (SUMMARY_IN_TYPES.includes(type))  cell.in  += amount;
+  if (SUMMARY_OUT_TYPES.includes(type)) cell.out += amount;
+}
+
+function _summaryCell(cell) {
+  if (!cell || !cell.count) return '<td class="summary-none">—</td>';
+  const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  return '<td>'
+    + (cell.out ? `<div class="summary-out">−${money(cell.out)}</div>` : '')
+    + (cell.in  ? `<div class="summary-in">+${money(cell.in)}</div>` : '')
+    + `<div class="summary-count">${cell.count} ${cell.count === 1 ? 'entry' : 'entries'}</div></td>`;
+}
+
+function renderSummary(txs, year) {
+  const accounts = (config.accounts || []).slice();
+  const cells = {}, monthTotals = {}, accountTotals = {}, lastEntry = {};
+  const yearTotal = _newCell();
+
+  txs.forEach(t => {
+    const month = String(t.month || t.date || '').slice(0, 7);
+    if (!month.startsWith(year)) return;
+    const account = String(t.account || '(no account)');
+    if (!accounts.includes(account)) accounts.push(account);
+    const amount = parseFloat(String(t.amount).replace(/,/g, '')) || 0;
+    const key = month + '|' + account;
+
+    _addToCell(cells[key]              = cells[key]              || _newCell(), t.type, amount);
+    _addToCell(monthTotals[month]      = monthTotals[month]      || _newCell(), t.type, amount);
+    _addToCell(accountTotals[account]  = accountTotals[account]  || _newCell(), t.type, amount);
+    _addToCell(yearTotal, t.type, amount);
+    if (t.date > (lastEntry[account] || '')) lastEntry[account] = t.date;
+  });
+
+  // Don't list months that haven't happened yet, unless something is dated there.
+  const now = new Date();
+  let lastMonth = Number(year) < now.getFullYear() ? 12 : now.getMonth() + 1;
+  Object.keys(monthTotals).forEach(m => { lastMonth = Math.max(lastMonth, Number(m.slice(5))); });
+
+  const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let rows = '';
+  for (let i = 1; i <= lastMonth; i++) {
+    const month = year + '-' + String(i).padStart(2, '0');
+    const empty = !monthTotals[month];
+    rows += `<tr class="${empty ? 'summary-gap' : ''}"><th scope="row">${names[i - 1]}</th>`
+      + accounts.map(a => _summaryCell(cells[month + '|' + a])).join('')
+      + _summaryCell(monthTotals[month]) + '</tr>';
+  }
+
+  const shortDate = d => d ? `${Number(d.slice(8, 10))} ${names[Number(d.slice(5, 7)) - 1]}` : '—';
+
+  document.getElementById('summary-content').innerHTML =
+    (txs.length ? '' : `<div class="summary-empty">No entries in ${_escHtml(year)}.</div>`)
+    + '<div class="card summary-wrap"><table class="summary-table"><thead><tr><th scope="col">Month</th>'
+    + accounts.map(a => `<th scope="col">${_escHtml(a)}</th>`).join('')
+    + '<th scope="col">All accounts</th></tr></thead><tbody>' + rows + '</tbody><tfoot>'
+    + '<tr><th scope="row">Year</th>' + accounts.map(a => _summaryCell(accountTotals[a])).join('')
+    + _summaryCell(yearTotal) + '</tr>'
+    + '<tr><th scope="row">Last entry</th>' + accounts.map(a => `<td>${shortDate(lastEntry[a])}</td>`).join('')
+    + `<td>${shortDate(Object.values(lastEntry).sort().pop())}</td></tr>`
+    + '</tfoot></table></div>';
+}
+</script>

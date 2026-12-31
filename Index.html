@@ -213,6 +213,17 @@
       </div>
     </div>
 
+    <div class="section-label">Reports</div>
+    <div class="card" style="margin-bottom:12px;">
+      <button class="settings-row" onclick="showPage('summary')" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div class="settings-row-label">Monthly Summary by Account</div>
+          <div class="settings-row-sub">Money in, money out and entry count for each month</div>
+        </div>
+        <svg width="16" height="16" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+
     <div class="section-label">Import Transactions</div>
     <div class="card" style="margin-bottom:12px;">
       <button class="settings-row" onclick="showPage('import')" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;">
@@ -231,6 +242,19 @@
       </div>
     </div>
 
+  </div>
+</div>
+
+<!-- ── MONTHLY SUMMARY BY ACCOUNT ── -->
+<div id="page-summary" class="page">
+  <div class="mob-header"><div><div class="mob-header-title">Monthly Summary</div><div class="mob-header-sub">By account</div></div></div>
+  <div class="page-body">
+    <div class="summary-bar">
+      <button class="tx-chip" onclick="showPage('settings')">← Settings</button>
+      <select class="tx-month-input" id="summary-year" aria-label="Year" onchange="loadSummary()"></select>
+    </div>
+    <div id="summary-content"></div>
+    <div class="summary-note">Out: expenses, investments, lends. In: income, cashback, recoveries. Transfers are counted as entries but not added to either. A highlighted month has no entries at all.</div>
   </div>
 </div>
 
@@ -307,6 +331,7 @@
 <?!= include('add'); ?>
 <?!= include('transactions'); ?>
 <?!= include('settings'); ?>
+<?!= include('summary'); ?>
 <?!= include('import'); ?>
 
 </body>

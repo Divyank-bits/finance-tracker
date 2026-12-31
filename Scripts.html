@@ -165,14 +165,17 @@ function showPage(page) {
   currentPage = page;
   const order = ['dashboard','add','transactions','charts','import','settings'];
   const pills  = document.querySelectorAll('.nav-pill');
-  const idx    = order.indexOf(page);
+  // The summary page is opened from Settings, so Settings stays highlighted.
+  const navPage = page === 'summary' ? 'settings' : page;
+  const idx    = order.indexOf(navPage);
   if (idx >= 0 && pills[idx]) pills[idx].classList.add('active');
-  const bnEl = document.getElementById('bn-' + page);
+  const bnEl = document.getElementById('bn-' + navPage);
   if (bnEl) bnEl.classList.add('active');
   if (page === 'dashboard')    loadDashboard();
   if (page === 'transactions') loadTransactions();
   if (page === 'charts')       loadCharts();
   if (page === 'settings')     loadSettings();
+  if (page === 'summary')      loadSummary();
 }
 
 // ── TOAST ──────────────────────────────────────────────────────────────────
