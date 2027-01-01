@@ -1,0 +1,35 @@
+/* River look on top of the React Bits styles */
+.swipe-row, .swipe-row__clip::after, .swipe-row__surface { box-shadow: none; }
+/* no thin edge of the drawer showing while a row is shut */
+.swipe-row__rail { visibility: hidden; transition: visibility 0s .5s; }
+.swipe-row[data-open] .swipe-row__rail, .swipe-row[data-dragging] .swipe-row__rail, .swipe-row:not([data-phase='idle']) .swipe-row__rail { visibility: visible; transition: none; }
+.swipe-row__clip { background: none; }
+.swipe-row__surface { gap: 4px; padding: 0 0 0 8px; }
+.swipe-row__glyph { font-size: 14px; font-weight: 800; }
+.river-row__body { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.river-row__dots { flex: none; width: 44px; height: 44px; margin-right: -6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 24px; font-weight: 800; touch-action: manipulation; }
+.swipe-toast { font-size: 17px; pointer-events: auto; }
+.swipe-toast__card { padding: 12px 12px 14px 18px; --st-fuse-h: 4px; }
+.swipe-toast__title { font-weight: 800; line-height: 1.25; }
+.swipe-toast__desc { font-size: 15px; font-weight: 600; color: #CFE4FF; }
+.swipe-toast__action { height: 44px; padding: 0 18px; border-radius: 12px; font-size: 17px; font-weight: 800; }
+.rubber-segment { display: grid; width: 100%; box-sizing: border-box; box-shadow: none; }
+.rubber-segment__item { font-size: 16px; font-weight: 700; opacity: 1; }
+.jelly-radio { min-width: 100%; box-sizing: border-box; }
+.jelly-radio__chip { flex: 1 0 auto; }
+.jelly-radio__skin { flex: 1; padding: 0 14px; font-size: 16px; font-weight: 700; letter-spacing: 0; box-shadow: inset 0 0 0 2px #17205C; }
+.hold-button { width: 100%; height: 56px; padding: 0 8px; font-size: 18px; font-weight: 800; letter-spacing: 0; box-shadow: none; }
+.activity-ribbon { box-sizing: border-box; background: none; box-shadow: none; padding: 0 16px; border-radius: 0; color: #17205C; --ac-muted: #17205C; --ac-base: #FFE7A6; letter-spacing: 0; }
+.activity-ribbon__label { font-size: 23px; font-weight: 800; }
+.activity-ribbon__label svg { display: none; }
+.activity-ribbon__delta { font-size: 16px; font-weight: 800; padding: 5px 10px; background: #FFE7A6; color: #0A5231; }
+.activity-ribbon__delta[data-up='true'] { color: #9A2018; }
+.activity-ribbon__line { margin: 2px 0 14px; }
+.activity-ribbon__number { font-size: 44px; line-height: 48px; font-weight: 800; letter-spacing: -1px; }
+.activity-ribbon__unit { font-size: 16px; font-weight: 700; }
+.activity-ribbon__chart { font-size: 15px; line-height: 18px; font-weight: 700; margin-bottom: 40px; }
+.activity-ribbon__curve g path:first-child { fill: #1A4FC4; }
+.activity-ribbon__curve > path { opacity: .45; }
+.activity-ribbon__point { width: 18px; height: 18px; }
+.activity-ribbon__plot[data-engaged='true'] .activity-ribbon__point { width: 22px; height: 22px; }
+.activity-ribbon__stamp { background: #17205C; color: #fff; padding-inline: 10px; }

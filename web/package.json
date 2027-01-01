@@ -1,0 +1,26 @@
+{
+  "name": "finance-tracker-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test",
+    "build:email": "vite build -c vite.config.email.js",
+    "deploy": "vite build && npx -y firebase-tools deploy --only hosting"
+  },
+  "dependencies": {
+    "firebase": "^13.5.1",
+    "motion": "^15.1.0",
+    "motion-dom": "^15.1.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.6"
+  }
+}

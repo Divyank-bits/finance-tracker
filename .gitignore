@@ -2,3 +2,11 @@
 node_modules/
 .env
 _backup/
+web/dist/
+.firebase/
+firebase-debug.log
+.env.local
+web/email/dist/
+
+# theme pictures stay on this computer
+web/public/themes/ninja-village/

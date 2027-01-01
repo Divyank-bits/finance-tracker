@@ -2,3 +2,4 @@ _backup/
 .gitignore
 .claspignore
 *.bak
+web/**
