@@ -1,0 +1,53 @@
+/* The Vault Job: black, strong red, gold, blueprint blue and cream paper. These are the paper colours; vault.css
+   turns them round for black plates and blueprints. Names left out here come from River. */
+:root {
+  --page: #0B0A0C;
+  --land: #D9A02E;
+  --ink: #1B1512;
+  --soft: #43382B;
+  --heading: #A81017;
+  --line: #6B5A45;
+  --rule: #B9A57F;
+  --card: #F3E7CD;
+  --paper: #FFFAEC;
+  --focus: #F5B92E;
+  --button: #C4161C;
+  --on-button: #FFFFFF;
+  --chosen: #C4161C;
+  --on-chosen: #FFFFFF;
+  --danger: #B5131A;
+  --danger-text: #A81017;
+  --menu: #0B0A0C;
+  --on-menu: #E9DCC2;
+  --menu-hover: #1F1B1C;
+  --menu-chosen: #0B0A0C;
+  --on-menu-chosen: #F5B92E;
+  --add: #C4161C;
+  --on-add: #FFFFFF;
+  --add-ring: #F0B7A0;
+  --water: #153F78;
+  --on-water: #FFFFFF;
+  --foam: #EAF2FB;
+  --shore: #F3E7CD;
+  --chart: #A86F06;
+  --chart-alt: #8A5A05;
+  --track: #DCC9A0;
+  --bed: #DCC9A0;
+  --money-in: #0B5C32;
+  --spent-more: #A81017;
+  --owed: #F0CFA0;
+  --part-paid: #F0DFB6;
+  --paid: #CFDDB8;
+  --row: #F3E7CD;
+  --row-edit: #153F78;
+  --toast: #100E0F;
+  --on-toast: #F6EAD0;
+  --toast-soft: #E9DCC2;
+  --toast-line: #F5B92E;
+  --invest-1: #F5B92E;
+  --invest-2: #EAF2FB;
+  --invest-3: #FF8E84;
+  --invest-4: #A6EDB9;
+  --invest-5: #9CC3FF;
+  --invest-6: #E6C88C;
+}
