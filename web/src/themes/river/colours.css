@@ -1,0 +1,58 @@
+/* River's colours. This is the full list of names: a theme that leaves one out gets River's. */
+:root {
+  /* page */
+  --page: #2A2F55;
+  --land: #F4B942;
+  --ink: #17205C;
+  --soft: #17205C;
+  --heading: #17205C;
+  --line: #17205C;
+  --rule: #F4B942;
+  --card: #FFE7A6;
+  --paper: #FFF8E3;
+  --focus: #1A4FC4;
+  /* buttons */
+  --button: #17205C;
+  --on-button: #ffffff;
+  --chosen: #17205C;
+  --on-chosen: #ffffff;
+  --danger: #B3261E;
+  --danger-text: #8E1B14;
+  /* menu */
+  --menu: #FFF8E3;
+  --on-menu: #17205C;
+  --menu-hover: #FFE7A6;
+  --menu-chosen: #17205C;
+  --on-menu-chosen: #ffffff;
+  --add: #1A4FC4;
+  --on-add: #ffffff;
+  --add-ring: #FFE7A6;
+  /* water and charts */
+  --water: #1A4FC4;
+  --on-water: #ffffff;
+  --foam: #9CC3FF;
+  --shore: #FFE7A6;
+  --chart: #1A4FC4;
+  --chart-alt: #2F68DD;
+  --track: #FFF8E3;
+  --bed: #F3B944;
+  --invest-1: #1F6B3A;
+  --invest-2: #3C9152;
+  --invest-3: #8DB255;
+  --invest-4: #B5652B;
+  --invest-5: #B8327A;
+  --invest-6: #1A4FC4;
+  /* money */
+  --money-in: #0A5231;
+  --spent-more: #9A2018;
+  --owed: #FFC29E;
+  --part-paid: #FFF8E3;
+  --paid: #B9DDAE;
+  /* one entry in History, and the message that pops up */
+  --row: #F4B942;
+  --row-edit: #1A4FC4;
+  --toast: #17205C;
+  --on-toast: #ffffff;
+  --toast-soft: #CFE4FF;
+  --toast-line: #7FB2FF;
+}

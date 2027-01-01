@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TYPES } from '../data/constants.js';
-import { WaveHeader } from '../ui/parts.jsx';
+import { useTheme } from '../themes/index.js';
 
 function CategoryForm({ category, onSave, onCancel }) {
   const [form, setForm] = useState({
@@ -34,6 +34,7 @@ function CategoryForm({ category, onSave, onCancel }) {
 
 export default function Categories({ app }) {
   const { data, go, say, store } = app;
+  const { scenes } = useTheme();
   const [type, setType] = useState('Expense');
   const [editing, setEditing] = useState(null); // a category id, or 'new'
   const list = data.categories.filter((c) => c.type === type);
@@ -44,9 +45,7 @@ export default function Categories({ app }) {
   };
 
   return (
-    <>
-      <WaveHeader title="Categories" onBack={() => go('settings')} />
-      <div className="scroll stack narrow">
+    <scenes.Screen page="categories" kind="stack narrow" title="Categories" onBack={() => go('settings')}>
         <p className="sub" style={{ margin: 0 }}>When you import a statement, a row goes to the category whose keyword appears in it. The longest keyword wins.</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {TYPES.filter((t) => t !== 'Transfer').map((t) => (
@@ -56,7 +55,7 @@ export default function Categories({ app }) {
         {editing === 'new'
           ? <section className="card"><h2 className="h2">New {type} category</h2><CategoryForm onSave={save} onCancel={() => setEditing(null)} /></section>
           : <button type="button" className="button" onClick={() => setEditing('new')}>Add a category</button>}
-        <section className="card" style={{ paddingTop: 4, paddingBottom: 4 }}>
+        <section className="card category-list" style={{ paddingTop: 4, paddingBottom: 4 }}>
           {list.map((c) => (editing === c.id ? (
             <div key={c.id} style={{ padding: '6px 0 12px' }}><CategoryForm category={c} onSave={save} onCancel={() => setEditing(null)} /></div>
           ) : (
@@ -68,7 +67,6 @@ export default function Categories({ app }) {
             </button>
           )))}
         </section>
-      </div>
-    </>
+    </scenes.Screen>
   );
 }

@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { MONTH_NAMES, addMonths, investmentTrend, monthOf, monthTrend, rupees, spending } from '../data/calc.js';
-import { Tree, WaveHeader } from '../ui/parts.jsx';
-import { Counter, RiverSegment, RiverTrend } from '../ui/river.jsx';
+import { useTheme } from '../themes/index.js';
+import { Amount, Segment, Trend } from '../ui/widgets.jsx';
 
 const RANGES = [{ value: 'month', label: 'Month' }, { value: '3', label: '3 mo' }, { value: '6', label: '6 mo' }, { value: 'year', label: 'Year' }, { value: 'all', label: 'All' }];
-const INVEST_COLORS = ['#1F6B3A', '#3C9152', '#8DB255', '#B5652B', '#B8327A', '#1A4FC4'];
 
 // ₹13,020 → ₹13k, so six months fit side by side on a phone
 const short = (paise) => (paise >= 100000 ? `₹${Math.round(paise / 10000) / 10}k` : rupees(paise));
@@ -13,6 +12,7 @@ const monthLabel = (month) => `${MONTH_NAMES[Number(month.slice(5)) - 1]} ${mont
 
 export default function Charts({ app }) {
   const { data, names, today } = app;
+  const { scenes, words } = useTheme();
   const [kind, setKind] = useState('month');
   const [month, setMonth] = useState(monthOf(today));
   const [year, setYear] = useState(today.slice(0, 4));
@@ -25,18 +25,10 @@ export default function Charts({ app }) {
     : { kind: 'from', value: addMonths(monthOf(today), 1 - Number(kind)) };
   const spent = spending(data.transactions, range);
 
-  // at most six streams: the biggest five and the rest together
+  // at most six parts: the biggest five and the rest together
   const parts = spent.byCategory.length > 6
     ? [...spent.byCategory.slice(0, 5).map(([id, v]) => [names.category(id), v]), ['Others', spent.byCategory.slice(5).reduce((s, [, v]) => s + v, 0)]]
     : spent.byCategory.map(([id, v]) => [names.category(id), v]);
-  let y = 78;
-  const streams = parts.map(([name, paise], i) => {
-    const w = Math.max(3, (paise / spent.total) * 120), at = y + w / 2, to = 23 + i * 46;
-    y += w;
-    const d = `M-12 ${at.toFixed(1)}C90 ${at.toFixed(1)} 80 ${to} 164 ${to}`;
-    return { name, paise, top: i * 46, d, w: Math.min(w, 38) + 0.8, bank: Math.min(w, 38) + 9 };
-  });
-
   const biggestAccount = spent.byAccount[0]?.[1] || 1;
   const investments = investmentTrend(data.transactions, today, 6);
   // the orchard opens on the newest month that has something in it
@@ -45,7 +37,7 @@ export default function Charts({ app }) {
   const open = investments[plot ?? grown];
   const invested = investments.reduce((sum, m) => sum + m.total, 0);
   const categories = data.categories.filter((c) => c.type === 'Investment');
-  const color = (id) => INVEST_COLORS[categories.findIndex((c) => c.id === id) % INVEST_COLORS.length];
+  const color = (id) => `var(--invest-${(categories.findIndex((c) => c.id === id) % 6) + 1})`;
   const biggestInvest = Math.max(1, ...investments.map((m) => m.total));
 
   const stepper = (label, back, forward) => (
@@ -57,59 +49,27 @@ export default function Charts({ app }) {
   );
 
   return (
-    <>
-      <WaveHeader title="Charts" note="Where the water goes" />
-      <div className="scroll stack" style={{ padding: '102px 0 20px', gap: 18 }}>
+    <scenes.Screen page="charts" kind="stack" title="Charts" note={words.chartsNote}>
         <div className="columns">
         <div className="col">
         <div style={{ padding: '0 16px' }}>
-          <RiverSegment items={RANGES} value={kind} onChange={setKind} label="Time to show" />
+          <Segment items={RANGES} value={kind} onChange={setKind} label="Time to show" />
         </div>
         {kind === 'month' && stepper(monthLabel(month), () => setMonth(addMonths(month, -1)), () => setMonth(addMonths(month, 1)))}
         {kind === 'year' && stepper(year, () => setYear(String(Number(year) - 1)), () => setYear(String(Number(year) + 1)))}
 
         <section className="card" style={{ flex: 'none', margin: '0 16px', padding: '14px 0', overflow: 'hidden' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', padding: '0 16px' }}>
-            <h2 className="h2">Spending by<br />category</h2>
-            <Counter value={Math.round(spent.total / 100)} locale="en-IN" prefix="₹" fontSize={36} fontWeight={800} textColor="#17205C" motionBlur={false} />
+            <h2 className="h2">{words.spending[0]}<br />{words.spending[1]}</h2>
+            <Amount paise={spent.total} size={36} />
           </div>
-          {!streams.length && (
-            <div style={{ textAlign: 'center', padding: '12px 16px 0', fontWeight: 700 }}>
-              {/* an empty river bed, with the boat resting on it */}
-              <svg width="220" height="70" viewBox="0 0 220 70" fill="none" strokeLinecap="round" aria-hidden="true">
-                <path d="M8 50C60 30 120 68 212 44" stroke="#F3B944" strokeWidth="26" />
-                <path d="M30 46l14 4M92 50l18 2M150 52l12-3" stroke="#C98A1B" strokeWidth="3" />
-                <path d="M100 38h34l-6 10h-22z" fill="#FFF8E3" stroke="#17205C" strokeWidth="2.5" strokeLinejoin="round" />
-                <path d="M117 38V14l15 20h-15" fill="#D8402B" stroke="#17205C" strokeWidth="2" strokeLinejoin="round" />
-              </svg>
-              <div>Dry river bed. Nothing spent in this time.</div>
-            </div>
-          )}
-          {streams.length > 0 && (
-            <div style={{ position: 'relative', height: Math.max(streams.length * 46, 210), marginTop: 10 }}>
-              <svg width="390" height="276" viewBox="0 0 390 276" fill="none" aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0 }}>
-                {streams.map((s) => <path key={`bank-${s.name}`} d={s.d} stroke="#F3B944" strokeLinecap="round" strokeWidth={s.bank} />)}
-                {streams.map((s, i) => (
-                  <g key={s.name}>
-                    <path d={s.d} stroke={i % 2 ? '#2F68DD' : '#1A4FC4'} strokeLinecap="round" strokeWidth={s.w} />
-                    <path d={s.d} stroke="#9CC3FF" strokeWidth="2.5" strokeDasharray="16 44" strokeLinecap="round" style={{ animation: `flow ${1.8 + i * 0.25}s linear infinite` }} />
-                  </g>
-                ))}
-              </svg>
-              {streams.map((s) => (
-                <div key={s.name} style={{ position: 'absolute', left: 184, right: 14, top: s.top, height: 46, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.1 }}>{s.name}</span>
-                  <span style={{ fontSize: 17, fontWeight: 800 }}>{rupees(s.paise)}</span>
-                </div>
-              ))}
-            </div>
-          )}
+          <scenes.SpendingChart parts={parts} total={spent.total} />
         </section>
 
         </div>
         <div className="col">
-        <section>
-          <RiverTrend data={trend.map((m) => ({ value: Math.round(m.expense / 100), label: MONTH_NAMES[Number(m.month.slice(5)) - 1] }))}
+        <section className="trend">
+          <Trend data={trend.map((m) => ({ value: Math.round(m.expense / 100), label: MONTH_NAMES[Number(m.month.slice(5)) - 1] }))}
             index={picked} onIndexChange={setPicked} formatValue={(v) => `₹${Math.round(v).toLocaleString('en-IN')}`}
             unit={`spent · ${rupees(trend[picked]?.income || 0)} came in`} />
         </section>
@@ -122,12 +82,7 @@ export default function Charts({ app }) {
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
                   <span style={{ fontSize: 15 }}>{names.short(id)}</span><span style={{ fontSize: 17 }}>{rupees(paise)}</span>
                 </div>
-                {/* a channel of water: as long as the share of the biggest account */}
-                <div aria-hidden="true" style={{ height: 18, borderRadius: 9, background: '#F3B944', padding: 3, boxSizing: 'border-box', marginTop: 4 }}>
-                  <svg width="100%" height="12" style={{ display: 'block', width: `${Math.max(6, (paise / biggestAccount) * 100)}%`, borderRadius: 6, background: '#1A4FC4' }}>
-                    <line x1="0" y1="6" x2="100%" y2="6" stroke="#9CC3FF" strokeWidth="2.5" strokeDasharray="16 44" strokeLinecap="round" style={{ animation: `flow ${1.8 + i * 0.25}s linear infinite` }} />
-                  </svg>
-                </div>
+                <scenes.AccountBar share={paise / biggestAccount} index={i} />
               </div>
             ))}
           </section>
@@ -138,7 +93,7 @@ export default function Charts({ app }) {
         <section className="card" style={{ margin: '0 16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 10 }}>
             <div>
-              <h2 className="h2">Your orchard</h2>
+              <h2 className="h2">{words.invested}</h2>
               <div className="sub">Invested, last 6 months</div>
             </div>
             <strong style={{ fontSize: 26 }}>{rupees(invested)}</strong>
@@ -146,13 +101,8 @@ export default function Charts({ app }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 4, marginTop: 10 }}>
             {investments.map((m, i) => (
               <button key={m.month} type="button" aria-pressed={m === open} onClick={() => setPlot(i)}
-                style={{ border: `2px solid ${m === open ? '#17205C' : 'transparent'}`, borderRadius: 12, background: m === open ? '#FFF8E3' : 'transparent', color: '#17205C', font: 'inherit', padding: '2px 0 6px', cursor: 'pointer' }}>
-                <svg width="100%" height="70" viewBox="0 0 48 70" aria-hidden="true" style={{ display: 'block', overflow: 'visible' }}>
-                  <ellipse cx="24" cy="63" rx="22" ry="5" fill="#C98A1B" />
-                  {m.total
-                    ? <Tree x={24} y={62} scale={0.5 + Math.sqrt(m.total / biggestInvest) * 0.75} delay={i * 0.3} />
-                    : <path d="M24 62v-9m0 2q-8 0-9-7q8-1 9 7q1-8 9-7q-1 7-9 7" stroke="#1F6B3A" strokeWidth="2" fill="#3C9152" />}
-                </svg>
+                style={{ border: `2px solid ${m === open ? 'var(--line)' : 'transparent'}`, borderRadius: 12, background: m === open ? 'var(--paper)' : 'transparent', color: 'var(--ink)', font: 'inherit', padding: '2px 0 6px', cursor: 'pointer' }}>
+                <scenes.Plant share={m.total / biggestInvest} index={i} />
                 <div style={{ fontSize: 13, fontWeight: 700 }}>{MONTH_NAMES[Number(m.month.slice(5)) - 1]}</div>
                 <div style={{ fontSize: 14, fontWeight: 800 }}>{short(m.total)}</div>
               </button>
@@ -167,7 +117,6 @@ export default function Charts({ app }) {
         </section>
         </div>
         </div>
-      </div>
-    </>
+    </scenes.Screen>
   );
 }

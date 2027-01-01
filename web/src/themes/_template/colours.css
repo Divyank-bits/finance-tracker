@@ -1,0 +1,20 @@
+/* Change these first. The full list of names is in the river folder. */
+:root {
+  --page: #1E1E24;
+  --land: #EDEDED;
+  --ink: #1E1E24;
+  --soft: #4A4A55;
+  --heading: #1E1E24;
+  --line: #1E1E24;
+  --rule: #D5D5DB;
+  --card: #FFFFFF;
+  --paper: #FFFFFF;
+  --button: #1E1E24;
+  --on-button: #FFFFFF;
+  --chosen: #1E1E24;
+  --on-chosen: #FFFFFF;
+  --water: #2B6CB0;
+  --on-water: #FFFFFF;
+  --chart: #2B6CB0;
+  --row: #EDEDED;
+}

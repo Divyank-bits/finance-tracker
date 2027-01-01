@@ -1,13 +1,11 @@
-import { Suspense, lazy, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import Stepper, { Step } from '../reactbits/Stepper.jsx';
 import { live, rupees } from '../data/calc.js';
 import { CHOICES, categoryFor, otherAccount, reviewRows, toEntries } from '../data/review.js';
 import { readStatement } from '../data/readFile.js';
 import { FILE_NAMES, SOURCES } from '../data/statements.js';
-import { WaveHeader } from '../ui/parts.jsx';
-
-// only fetched when Import is opened
-const Folder = lazy(() => import('../reactbits/Folder.jsx'));
+import { useTheme } from '../themes/index.js';
+import { Moment } from '../ui/parts.jsx';
 
 const ACCEPT = { pdf: '.pdf', sheet: '.xls,.xlsx,.csv,.tsv', bhim: '.html,.htm' };
 const shortDate = (date) => new Date(`${date}T00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -82,6 +80,7 @@ function Row({ r, data, names, change }) {
 
 export default function Import({ app }) {
   const { data, names, today, go, say, store, email } = app;
+  const { scenes, colours } = useTheme();
   const [accountId, setAccountId] = useState(SOURCES[0].accountId);
   const [rows, setRows] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -127,16 +126,14 @@ export default function Import({ app }) {
   };
 
   return (
-    <>
-      <WaveHeader title={rows ? 'Check entries' : 'Import'} onBack={() => (rows ? setRows(null) : go('settings'))} />
-      <div className="scroll stack narrow">
-        <Stepper step={rows ? 2 : 1} theme="light" accentColor="#1A4FC4" frame={false} showFooter={false} disableStepIndicators width="100%">
+    <scenes.Screen page="import" kind="stack narrow" title={rows ? 'Check entries' : 'Import'} onBack={() => (rows ? setRows(null) : go('settings'))}>
+        <Stepper step={rows ? 2 : 1} theme="light" accentColor={colours.chart} frame={false} showFooter={false} disableStepIndicators width="100%">
           <Step title="Choose" />
           <Step title="Check" />
           <Step title="Save" />
         </Stepper>
         {!rows && (
-          <section className="card" style={{ outline: over ? '3px dashed #1A4FC4' : 'none' }}
+          <section className="card" style={{ outline: over ? '3px dashed var(--focus)' : 'none' }}
             onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
             onDrop={(e) => { e.preventDefault(); setOver(false); read(e.dataTransfer.files[0]); }}>
             <h2 className="h2">Which statement?</h2>
@@ -148,11 +145,9 @@ export default function Import({ app }) {
             <p className="sub">Entries go to {names.account(accountId)}. Takes {source.files.map((f) => FILE_NAMES[f]).join(' or ')}.</p>
             <input ref={picker} type="file" hidden accept={source.files.map((f) => ACCEPT[f]).join(',')}
               onChange={(e) => { read(e.target.files[0]); e.target.value = ''; }} />
-            {/* the folder is a second way in; the button below does the same for keyboards */}
+            {/* the picture is a second way in; the button below does the same for keyboards */}
             <div aria-hidden="true" onClick={() => !busy && picker.current.click()} style={{ display: 'flex', justifyContent: 'center', padding: '18px 0 12px', minHeight: 150, cursor: 'pointer' }}>
-              <Suspense fallback={null}>
-                <Folder decorative size={0.75} open={busy || over} onOpenChange={() => {}} items={source.files.map((f) => FILE_NAMES[f])} color="#1A4FC4" theme="light" draggable={false} zoomOnClick={false} closeOnOutsideClick={false} />
-              </Suspense>
+              <scenes.ImportPicture open={busy || over} files={source.files.map((f) => FILE_NAMES[f])} />
             </div>
             <button type="button" className="button" style={{ width: '100%' }} disabled={busy} onClick={() => picker.current.click()}>{busy ? 'Reading…' : 'Choose file'}</button>
             {locked && (
@@ -163,7 +158,7 @@ export default function Import({ app }) {
                 <button type="submit" className="button" style={{ width: '100%', marginTop: 8 }} disabled={busy || !password}>Open file</button>
               </form>
             )}
-            {error && <p role="alert" style={{ color: '#8E1B14', fontWeight: 800, marginBottom: 0 }}>{error}</p>}
+            {error && <p role="alert" style={{ color: 'var(--danger-text)', fontWeight: 800, marginBottom: 0 }}>{error}</p>}
             <p className="sub" style={{ marginBottom: 0 }}>The file is read on this device. It is not uploaded, and the password is not kept.</p>
             {!email && (
               <button type="button" className="button quiet" style={{ width: '100%', marginTop: 10 }} onClick={() => check(sampleStatement(accountId, data, today))}>Try with a sample</button>
@@ -171,7 +166,8 @@ export default function Import({ app }) {
           </section>
         )}
         {rows && (
-          <section className="card">
+          <section className="card with-moment">
+            <Moment name="statement-read" />
             <h2 className="h2">{count(rows.length)} found</h2>
             <div className="sub">{names.account(accountId)} · {shortDate(rows[0].date)} to {shortDate(rows.at(-1).date)}</div>
             <div className="sub">Money out {rupees(sum('out'))} · money in <span className="money-in">{rupees(sum('in'))}</span></div>
@@ -182,7 +178,6 @@ export default function Import({ app }) {
         )}
         {rows?.map((r) => <Row key={r.key} r={r} data={data} names={names} change={change} />)}
         {rows && <button type="button" className="button" style={{ height: 56, fontSize: 20 }} disabled={!chosen.length} onClick={save}>Save {count(chosen.length)}</button>}
-      </div>
-    </>
+    </scenes.Screen>
   );
 }

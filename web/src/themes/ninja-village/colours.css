@@ -1,0 +1,44 @@
+/* Ninja Village: wood, paper, clay and canal water. Names left out here come from River. */
+:root {
+  --page: #2A1A10;
+  --land: #E4D0A2;
+  --ink: #2B1B12;
+  --soft: #5A4230;
+  --heading: #A33420;
+  --line: #8A5A2C;
+  --rule: #E3D2AE;
+  --card: #FFF7E4;
+  --paper: #FFFDF6;
+  --focus: #1F7A80;
+  --button: #E8822A;
+  --on-button: #2A1509;
+  --chosen: #A33420;
+  --on-chosen: #FFF7E4;
+  --menu: #4A2A16;
+  --on-menu: #F6E3BD;
+  --menu-hover: #64391F;
+  --menu-chosen: #FBF0D5;
+  --on-menu-chosen: #2B1B12;
+  --add: #E8822A;
+  --on-add: #2A1509;
+  --add-ring: #E8822A;
+  --water: #58B4B4;
+  --on-water: #0F3B3F;
+  --foam: #F1FCF6;
+  --shore: #C9BC9C;
+  --chart: #1F7A80;
+  --chart-alt: #1F7A80;
+  --track: #E3D2AE;
+  --bed: #E3D2AE;
+  --money-in: #1F6B45;
+  --spent-more: #A33420;
+  --owed: #F6DDA0;
+  --part-paid: #F6DDA0;
+  --paid: #CFE3C0;
+  --row: #FFF7E4;
+  --row-edit: #1F7A80;
+  --toast: #FFF7E4;
+  --on-toast: #2B1B12;
+  --toast-soft: #5A4230;
+  --toast-line: #E8822A;
+}

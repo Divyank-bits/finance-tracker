@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MONTH_NAMES, monthlyMatrix, rupees } from '../data/calc.js';
-import { WaveHeader } from '../ui/parts.jsx';
+import { useTheme } from '../themes/index.js';
 
 const Cell = ({ cell }) => (
   <td>
@@ -18,6 +18,7 @@ const shortDate = (d) => (d ? `${Number(d.slice(8))} ${MONTH_NAMES[Number(d.slic
 
 export default function Summary({ app }) {
   const { data, today, go } = app;
+  const { scenes } = useTheme();
   const thisYear = Number(today.slice(0, 4));
   const firstYear = Math.min(thisYear, ...data.transactions.map((t) => Number(t.date.slice(0, 4))));
   const [year, setYear] = useState(String(thisYear));
@@ -25,9 +26,7 @@ export default function Summary({ app }) {
   const accounts = data.accounts;
 
   return (
-    <>
-      <WaveHeader title="Monthly summary" onBack={() => go('settings')} />
-      <div className="scroll stack full">
+    <scenes.Screen page="summary" kind="stack full" title="Monthly summary" onBack={() => go('settings')}>
         <select className="field" aria-label="Year" value={year} onChange={(e) => setYear(e.target.value)}>
           {Array.from({ length: thisYear - firstYear + 1 }, (_, i) => String(thisYear - i)).map((y) => <option key={y}>{y}</option>)}
         </select>
@@ -59,7 +58,6 @@ export default function Summary({ app }) {
           </table>
         </div>
         <p className="sub" style={{ margin: 0 }}>Money in is Income, Cashback and Recover. Money out is Expense, Investment and Lend. Transfers are only counted as entries. Swipe the table sideways for more accounts.</p>
-      </div>
-    </>
+    </scenes.Screen>
   );
 }

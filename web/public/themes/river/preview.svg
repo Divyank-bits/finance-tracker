@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 72" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round">
+  <rect width="160" height="72" fill="#F4B942"/>
+  <path d="M-10 58C50 72 70 2 170 20" stroke="#FFE7A6" stroke-width="32"/>
+  <path d="M-10 58C50 72 70 2 170 20" stroke="#1A4FC4" stroke-width="24"/>
+  <path d="M-10 58C50 72 70 2 170 20" stroke="#9CC3FF" stroke-width="3" stroke-dasharray="14 22"/>
+</svg>

@@ -1,10 +1,8 @@
 // The river's own water. It is painted on a canvas and then bent by ripples,
 // so a touch moves the water itself (edges and foam), not a layer above it.
 import { useEffect, useRef } from 'react';
+import { useTheme } from '../../index.js';
 
-const WATER = '#1A4FC4';
-const FOAM = '#9CC3FF';
-const SAND = '#FFE7A6';
 const DROPS = 12;
 const LIFE = 1.5; // seconds a ripple lasts
 
@@ -74,6 +72,7 @@ function lengthOf(d) {
  * lake: height of the lake's surface, painted as part of the same water, so ripples cross into it.
  */
 export default function RiverWater({ width = 390, height, rivers, foam, foamTop = 0, foamBottom = height, lake }) {
+  const { water: WATER, foam: FOAM, shore: SAND } = useTheme().colours;
   const ref = useRef(null);
   const level = useRef(lake);
   const redraw = useRef(null);
@@ -131,7 +130,7 @@ export default function RiverWater({ width = 390, height, rivers, foam, foamTop 
       // the rivers are painted over the lake's shore, so they run straight into it
       ctx.strokeStyle = WATER;
       shapes.forEach((s) => {
-        ctx.fillStyle = s.color || WATER;
+        ctx.fillStyle = s.shore ? SAND : WATER;
         if (s.fill) return ctx.fill(s.path);
         const done = still || s.delay === undefined ? 1 : Math.max(0, Math.min(1, (t - s.delay) / 2));
         if (!done) return undefined;
@@ -224,7 +223,7 @@ export default function RiverWater({ width = 390, height, rivers, foam, foamTop 
       window.removeEventListener('touchmove', touch);
       // the context is left to the browser: React may run this effect again on the same canvas
     };
-  }, [width, height, rivers, foam, foamTop, foamBottom]);
+  }, [width, height, rivers, foam, foamTop, foamBottom, WATER, FOAM, SAND]);
 
   return <canvas ref={ref} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width, height, pointerEvents: 'none' }} />;
 }

@@ -3,12 +3,13 @@ import { waitForPendingWrites } from 'firebase/firestore';
 import { db } from '../data/firebase.js';
 import { rupees } from '../data/calc.js';
 import { compareCopy, planCopy, readBook } from '../data/sheetCopy.js';
-import { WaveHeader } from '../ui/parts.jsx';
+import { useTheme } from '../themes/index.js';
 
 const shortDate = (date) => new Date(`${date}T00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export default function Copy({ app }) {
   const { names, go, store, email } = app;
+  const { scenes } = useTheme();
   const [plan, setPlan] = useState(null);
   const [done, setDone] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -45,14 +46,12 @@ export default function Copy({ app }) {
   };
 
   return (
-    <>
-      <WaveHeader title="Copy from the Sheet" onBack={() => go('settings')} />
-      <div className="scroll stack narrow">
+    <scenes.Screen page="copy" kind="stack narrow" title="Copy from the Sheet" onBack={() => go('settings')}>
         <section className="card">
           <p className="sub" style={{ marginTop: 0 }}>In the old Google Sheet choose File, Download, Microsoft Excel. Then choose that file here. The Sheet is not changed, and nothing is deleted.</p>
           <input ref={picker} type="file" hidden accept=".xlsx" onChange={(e) => { read(e.target.files[0]); e.target.value = ''; }} />
           <button type="button" className="button" style={{ width: '100%' }} disabled={busy} onClick={() => picker.current.click()}>{busy ? 'Working…' : 'Choose file'}</button>
-          {error && <p role="alert" style={{ color: '#8E1B14', fontWeight: 800, marginBottom: 0 }}>{error}</p>}
+          {error && <p role="alert" style={{ color: 'var(--danger-text)', fontWeight: 800, marginBottom: 0 }}>{error}</p>}
         </section>
         {report && (
           <section className="card">
@@ -60,10 +59,10 @@ export default function Copy({ app }) {
             <div className="sub">{report.adding} to add{report.found > report.adding ? `, ${report.found - report.adding} already copied` : ''}</div>
             <div className="sub">{report.loans} lending rows · {report.doubles.length} possible doubles, to be marked “To check”</div>
             {report.repeatedIds > 0 && <div className="sub">{report.repeatedIds} IDs are used twice in the Sheet; each entry is kept separately</div>}
-            {report.monthDiffers > 0 && <div className="sub" style={{ color: '#8E1B14' }}>{report.monthDiffers} entries have a Month in the Sheet that differs from their date. The date is used.</div>}
+            {report.monthDiffers > 0 && <div className="sub" style={{ color: 'var(--danger-text)' }}>{report.monthDiffers} entries have a Month in the Sheet that differs from their date. The date is used.</div>}
             {report.newAccounts.length > 0 && <div className="sub">New accounts: {report.newAccounts.join(', ')}</div>}
             {report.newCategories.length > 0 && <div className="sub">New categories: {report.newCategories.join(', ')}</div>}
-            {report.skipped.length > 0 && <div className="sub" style={{ color: '#8E1B14' }}>Not copied: {report.skipped.map((s) => `row ${s.row} (${s.why})`).join(', ')}</div>}
+            {report.skipped.length > 0 && <div className="sub" style={{ color: 'var(--danger-text)' }}>Not copied: {report.skipped.map((s) => `row ${s.row} (${s.why})`).join(', ')}</div>}
             {!done && <button type="button" className="button" style={{ width: '100%', marginTop: 10 }} disabled={busy || !plan.writes.length} onClick={copy}>{plan.writes.length ? `Copy ${report.adding} entries` : 'Nothing new to copy'}</button>}
           </section>
         )}
@@ -79,14 +78,13 @@ export default function Copy({ app }) {
             <h2 className="h2">Possible doubles</h2>
             <p className="sub" style={{ marginTop: 4 }}>Same day, amount, account and type. All are kept.</p>
             {report.doubles.map((g) => (
-              <div key={g.items[0].id} style={{ borderTop: '2px solid #17205C22', padding: '6px 0' }}>
+              <div key={g.items[0].id} style={{ borderTop: '2px solid color-mix(in srgb, var(--line) 13%, transparent)', padding: '6px 0' }}>
                 <div style={{ fontWeight: 800 }}>{shortDate(g.items[0].date)} · {rupees(g.items[0].amountPaise)} · {names.short(g.items[0].accountId)}{g.exact ? ' · same words' : ''}</div>
                 {g.items.map((t) => <div key={t.id} className="sub" style={{ overflowWrap: 'anywhere' }}>{t.description || '(no description)'}{t.row ? ` (row ${t.row})` : ' (added here)'}</div>)}
               </div>
             ))}
           </section>
         )}
-      </div>
-    </>
+    </scenes.Screen>
   );
 }

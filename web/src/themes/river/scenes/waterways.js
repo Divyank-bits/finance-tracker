@@ -102,7 +102,7 @@ export function headerWater(width) {
     return d;
   };
   return {
-    rivers: [{ d: shape(84), fill: true, color: '#FFE7A6' }, { d: shape(79), fill: true }],
+    rivers: [{ d: shape(84), fill: true, shore: true }, { d: shape(79), fill: true }],
     foam: [
       { d: line(11), width: 3, seconds: 2.4, reverse: true },
       { d: line(62), width: 3, seconds: 3, reverse: true },

@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { homeSummary, lendingView, rupees } from '../data/calc.js';
-import { Boat, Chevron, WaveHeader } from '../ui/parts.jsx';
-import { Counter, SloshGauge } from '../ui/river.jsx';
+import { chooseTheme, themeList, useTheme } from '../themes/index.js';
+import { Chevron, Picture } from '../ui/parts.jsx';
+import { Amount } from '../ui/widgets.jsx';
 
-const BADGE = { Pending: '#FFC29E', Partial: '#FFF8E3', Paid: '#B9DDAE' };
+const BADGE = { Pending: 'var(--owed)', Partial: 'var(--part-paid)', Paid: 'var(--paid)' };
 const shortDate = (date) => new Date(`${date}T00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
 export default function Settings({ app }) {
   const { data, today, go, say, store, signOut, email } = app;
+  const { id: themeId, scenes, words } = useTheme();
   const budget = data.settings.monthlyBudgetPaise / 100;
   const [draft, setDraft] = useState(String(budget));
   const [name, setName] = useState('');
@@ -35,37 +37,43 @@ export default function Settings({ app }) {
       type: 'Recover', categoryId: 'lend-recovery', accountId: lentFrom, amountPaise: loan.outstandingPaise,
       date: today, description: `${loan.person} paid back`, lendingId: loan.id,
     });
-    say(`${loan.person} paid back`, rupees(loan.outstandingPaise), undo);
+    say(`${loan.person} paid back`, rupees(loan.outstandingPaise), undo, { picture: 'loan-returned' });
   };
 
   return (
-    <>
-      <WaveHeader title="Settings" />
-      <div className="scroll stack">
+    <scenes.Screen page="settings" kind="stack" title="Settings">
         <div className="columns">
         <div className="col">
         <section className="card" style={{ display: 'flex', gap: 16 }}>
-          <div style={{ border: '4px solid #17205C', borderRadius: 20, height: 170, flex: 'none' }}>
-            <SloshGauge value={Math.min(100, (value / full) * 100)} onChange={(v) => setDraft(String(Math.max(1, Math.round((v * full) / 100000)) * 1000))} interactive width={112} height={170} radius={15} ticks={5} showValue={false} liquidColor="#1A4FC4" glassColor="#FFF8E3" splash={0.5} aria-label={`Monthly budget. Full is ${rupees(full * 100)}`} />
-          </div>
+          <scenes.BudgetGauge value={Math.min(100, (value / full) * 100)} onChange={(v) => setDraft(String(Math.max(1, Math.round((v * full) / 100000)) * 1000))} label={`Monthly budget. Full is ${rupees(full * 100)}`} />
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minWidth: 0 }}>
             <h2 className="h2">Monthly budget</h2>
-            <Counter value={value} locale="en-IN" prefix="₹" fontSize={40} fontWeight={800} textColor="#17205C" motionBlur={false} intro={false} />
+            <Amount paise={value * 100} size={40} intro={false} />
             <input className="field" style={{ marginTop: 0, height: 40 }} inputMode="numeric" aria-label="Budget amount" value={draft} onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))} />
             <button type="button" className="button" onClick={saveBudget}>Save Budget</button>
           </div>
         </section>
 
         <section className="card">
+          <h2 className="h2" id="theme-title">Theme</h2>
+          <div className="themes" role="radiogroup" aria-labelledby="theme-title">
+            {themeList.map((t) => (
+              <button key={t.id} type="button" role="radio" className="theme-choice" aria-checked={t.id === themeId}
+                onClick={() => chooseTheme(t.id).catch(() => say('Could not load that theme', 'Check the internet and try again'))}>
+                <Picture src={t.preview} label={`${t.name} preview`} />
+                <i aria-hidden="true" />{t.name}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="card">
           <h2 className="h2">Accounts</h2>
-          <div className="sub">Water shows this month’s spending</div>
+          <div className="sub">{words.accountsNote}</div>
           {data.accounts.map((a) => (
             <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 12, height: 36, animation: 'slide .4s ease both' }}>
               <span style={{ flex: 'none', width: 118, fontSize: 17, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.name}</span>
-              <svg width="194" height="22" viewBox="0 0 194 22" fill="none" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 11C40 2 60 20 97 11C134 2 154 20 188 11" stroke="#1A4FC4" strokeWidth={4 + 12 * ((monthly[a.id] || 0) / most)} />
-                <path d="M6 11C40 2 60 20 97 11C134 2 154 20 188 11" stroke="#9CC3FF" strokeWidth="2" strokeDasharray="12 22" style={{ animation: 'flow34 1.4s linear infinite' }} />
-              </svg>
+              <scenes.AccountLevel share={(monthly[a.id] || 0) / most} paise={monthly[a.id] || 0} />
             </div>
           ))}
           <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
@@ -81,9 +89,7 @@ export default function Settings({ app }) {
           {!loans.length && <p className="sub">No loans. Use the Lend type to track money you lend.</p>}
           {loans.map((loan) => (
             <div key={loan.id} style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
-              <div style={{ flex: 'none', position: 'relative', width: 64, height: 42, borderRadius: 12, background: '#1A4FC4', overflow: 'hidden' }}>
-                <div style={{ position: 'absolute', left: loan.status === 'Paid' ? 4 : 28, top: 5, animation: loan.status === 'Paid' ? 'none' : 'away 3s ease-in-out infinite alternate' }}><Boat /></div>
-              </div>
+              <scenes.LoanMark paid={loan.status === 'Paid'} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.2 }}>{loan.person} · {rupees(loan.amountPaise)}</div>
                 <div className="sub">
@@ -108,7 +114,6 @@ export default function Settings({ app }) {
         <p className="sub" style={{ margin: 0, textAlign: 'center' }}>{email ? `Signed in as ${email}` : 'Made-up data. Changes are lost when you reload.'}</p>
         </div>
         </div>
-      </div>
-    </>
+    </scenes.Screen>
   );
 }
