@@ -2,6 +2,8 @@
 
 A theme changes how the app looks, never what it does. Each theme is one folder here and, if it has pictures, one folder in `web/public/themes/`. No other file changes: the app finds the folder, and Settings lists it.
 
+Want Claude to make one for you? Use the ready prompt in [docs/NEW_THEME_PROMPT.md](../../../docs/NEW_THEME_PROMPT.md).
+
 ## Add a theme
 
 1. Copy `_template` and name the copy with your theme's id, in small letters with dashes: `my-theme`.

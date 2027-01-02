@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+**Every session:** read [docs/HISTORY.md](docs/HISTORY.md) first, and when you finish a piece of work, update it. The repo is public, so keep emails, keys, IDs and money data out of it.
+
+Current focus is the web beta. To add a theme, follow docs/NEW_THEME_PROMPT.md. Future ideas are in docs/FUTURE_PLAN.md. Don't start them unless Ankit asks.
+
 ## Project Overview
 
 A personal finance tracker built on **Google Apps Script (GAS)** with Google Sheets as the database. The entire app is two files:

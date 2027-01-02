@@ -1,0 +1,53 @@
+/* Smoke & Brass: coal black, brass, brick red, fog grey, cream. These are the paper colours; smoke.css turns them
+   round for slates and dark plates. Names left out here come from River. */
+:root {
+  --page: #100D0B;
+  --land: #D9A441;
+  --ink: #1A1510;
+  --soft: #43382B;
+  --heading: #8C2413;
+  --line: #6B5A45;
+  --rule: #8FA3AE;
+  --card: #EFE3C6;
+  --paper: #FBF4E2;
+  --focus: #E8B557;
+  --button: #A8321F;
+  --on-button: #FFFFFF;
+  --chosen: #A8321F;
+  --on-chosen: #FFFFFF;
+  --danger: #A8321F;
+  --danger-text: #8C2413;
+  --menu: #14100D;
+  --on-menu: #EBDDBF;
+  --menu-hover: #241C15;
+  --menu-chosen: #14100D;
+  --on-menu-chosen: #E8B557;
+  --add: #A8321F;
+  --on-add: #FFFFFF;
+  --add-ring: #E8B557;
+  --water: #141917;
+  --on-water: #F3EBD8;
+  --foam: #F3EBD8;
+  --shore: #EFE3C6;
+  --chart: #94661F;
+  --chart-alt: #7A5216;
+  --track: #D3C3A0;
+  --bed: #D3C3A0;
+  --money-in: #15563A;
+  --spent-more: #8C2413;
+  --owed: #EFE3C6;
+  --part-paid: #EFE3C6;
+  --paid: #EFE3C6;
+  --row: #F3E9CF;
+  --row-edit: #43382B;
+  --toast: #16130F;
+  --on-toast: #F1E6CF;
+  --toast-soft: #E3D3B2;
+  --toast-line: #E8B557;
+  --invest-1: #EDB44B;
+  --invest-2: #F1EAD8;
+  --invest-3: #F08A6C;
+  --invest-4: #9ED9A6;
+  --invest-5: #A9C4D6;
+  --invest-6: #C9A1C4;
+}
